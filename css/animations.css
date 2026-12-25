@@ -1,0 +1,44 @@
+/* Motion uses transform and opacity, apart from two short intro strokes and the focus ring. */
+.btn, .item, .dock, .tabs button { transition: transform 0.15s, border-color 0.15s, background-color 0.15s; }
+.btn:active, .item:active, .dock:active { transform: scale(0.97); }
+.item:hover { transform: translateX(3px); }
+
+.seg { transform-origin: 500px 500px; transition: fill-opacity 0.2s; }
+.seg.enter { animation: seg-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.seg.changed { animation: seg-change 0.4s ease-out; }
+.seg.leave { animation: seg-out 0.3s ease-in forwards; pointer-events: none; }
+.seg.selected { transform: scale(1.022); }
+@keyframes seg-in { from { opacity: 0; transform: scale(0.9) rotate(-5deg); } }
+@keyframes seg-change { from { opacity: 0.25; transform: scale(1.05); } }
+@keyframes seg-out { to { opacity: 0; transform: scale(0.92); } }
+
+.drift { transform-origin: 500px 500px; animation: turn 120s linear infinite; }
+.now-halo { transform-box: fill-box; transform-origin: center; animation: breathe 4s ease-in-out infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes breathe { 50% { transform: scale(1.3); opacity: 0.4; } }
+
+.ring-fill { transition: stroke-dashoffset 0.5s linear; }
+dialog[open] { animation: rise 0.22s ease-out; }
+.card { animation: rise 0.22s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* opening sequence, 2.5s */
+.intro { animation: intro-out 0.35s 2.15s ease-in forwards; }
+.i-ring { animation: draw 1.5s ease-in-out backwards; }
+.i-orbit { transform-origin: 200px 200px; animation: turn 1.5s ease-in-out; }
+.intro line { animation: fade 0.3s backwards; }
+.i-word { animation: word 0.7s 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes draw { from { stroke-dashoffset: 100; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes word { from { opacity: 0; transform: scale(1.12); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+.reduce *, .reduce *::before, .reduce *::after { animation: none !important; transition: none !important; }
+.reduce .seg.leave { display: none; }
+.reduce .seg.selected, .reduce .item:hover, .reduce .btn:active { transform: none; }
+/* Before the script applies the saved setting, honour the system preference. */
+@media (prefers-reduced-motion: reduce) {
+  .intro { animation: none; }
+}

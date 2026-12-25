@@ -1,0 +1,36 @@
+@media (max-width: 1100px) {
+  .top { flex-wrap: wrap; }
+  .datenav { order: 3; width: 100%; justify-content: center; }
+}
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 14px; }
+  #clock { width: 100%; max-width: 620px; min-width: 0; }
+  .panel { max-height: none; overflow: visible; }
+  .top { padding: 10px 12px; gap: 10px; }
+  .banner { margin: 10px 12px 0; }
+  .toast { bottom: 10px; }
+}
+
+@media (max-width: 520px) {
+  .datenav { gap: 4px; }
+  .date { flex: 1; min-width: 0; font-size: 0.82rem; gap: 4px; }
+  .datenav .btn { padding: 0 8px; }
+  .btn.icon { width: 36px; }
+  .label { font-size: 27px; }
+  .label.major { font-size: 31px; }
+  .label.odd { display: none; }
+  .c-kicker { font-size: 30px; }
+  .c-line { font-size: 38px; }
+  .c-line.dim { font-size: 32px; }
+  .btn.small { min-height: 42px; }
+}
+
+@media (pointer: coarse) {
+  .btn, .btn.small, .tabs button { min-height: 44px; }
+}
+
+@media (max-width: 360px) {
+  .label { font-size: 31px; }
+  .label.major { font-size: 35px; }
+}

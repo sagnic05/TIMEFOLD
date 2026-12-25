@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIMEFOLD: 24-hour planner</title>
+  <meta name="description" content="A cinematic 24-hour time-blocking planner with a circular day clock and focus timer.">
+  <meta name="theme-color" content="#050813">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/planner.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/focus.js" defer></script>
+  <script src="js/review.js" defer></script>
+  <script src="js/clock.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#panel">Skip to schedule</a>
+
+  <header class="top">
+    <h1 class="wordmark">TIME<span>FOLD</span></h1>
+    <nav class="datenav" aria-label="Day navigation">
+      <button class="btn icon" type="button" id="prev" aria-label="Previous day">&#8249;</button>
+      <div class="date">
+        <strong id="date-title" aria-live="polite"></strong>
+        <input type="date" id="date-pick" aria-label="Jump to date" min="1900-01-01" max="2199-12-31">
+      </div>
+      <button class="btn icon" type="button" id="next" aria-label="Next day">&#8250;</button>
+      <button class="btn" type="button" id="today">Today</button>
+    </nav>
+    <button class="btn primary" type="button" data-action="add">+ Add block</button>
+  </header>
+
+  <p class="banner" id="banner" role="alert" hidden></p>
+  <noscript><p class="banner">TIMEFOLD needs JavaScript to run.</p></noscript>
+
+  <main>
+    <section class="stage" aria-label="Day clock">
+      <svg id="clock" viewBox="0 0 1000 1000" role="group" aria-label="24-hour clock. Drag the ring to create a block, or use the Add block button."></svg>
+      <ul class="legend" id="legend" aria-label="Categories"></ul>
+    </section>
+
+    <aside class="panel" id="panel" tabindex="-1">
+      <button type="button" class="dock" id="dock" hidden>
+        <span><small id="dock-state">Focusing</small><strong id="dock-title"></strong></span>
+        <b id="dock-time"></b>
+      </button>
+
+      <div class="tabs" role="tablist" aria-label="Panel">
+        <button type="button" role="tab" id="tab-schedule" aria-controls="view-schedule" aria-selected="true">Schedule</button>
+        <button type="button" role="tab" id="tab-review" aria-controls="view-review" aria-selected="false" tabindex="-1">Review</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+      </div>
+
+      <div class="view" role="tabpanel" id="view-schedule" aria-labelledby="tab-schedule">
+        <div id="details"></div>
+        <ol class="list" id="list" aria-label="Blocks in time order"></ol>
+        <div id="list-foot"></div>
+      </div>
+
+      <div class="view" role="tabpanel" id="view-review" aria-labelledby="tab-review" hidden></div>
+
+      <div class="view" role="tabpanel" id="view-settings" aria-labelledby="tab-settings" hidden>
+        <h3>Motion</h3>
+        <label class="field">Animation
+          <select id="motion">
+            <option value="system">Follow system setting</option>
+            <option value="reduce">Reduced motion</option>
+            <option value="full">Full motion</option>
+          </select>
+        </label>
+        <button class="btn" type="button" id="replay">Replay intro</button>
+        <h3>Your data</h3>
+        <p class="hint">Everything stays in this browser. Export a copy to back it up or move it.</p>
+        <div class="row">
+          <button class="btn" type="button" id="export">Export JSON</button>
+          <button class="btn" type="button" id="import">Import JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </div>
+        <h3>Shortcuts</h3>
+        <dl class="keys">
+          <dt><kbd>N</kbd></dt><dd>New block</dd>
+          <dt><kbd>&#8592;</kbd> <kbd>&#8594;</kbd></dt><dd>Previous or next day</dd>
+          <dt><kbd>T</kbd></dt><dd>Today</dd>
+          <dt><kbd>Tab</kbd></dt><dd>Reach clock segments</dd>
+          <dt>Arrows on a segment</dt><dd>Move it by 15 minutes</dd>
+        </dl>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="form" novalidate>
+      <h2 id="editor-title">New block</h2>
+      <label class="field">Title
+        <input name="title" maxlength="80" autocomplete="off" aria-describedby="err-title">
+        <span class="error" id="err-title"></span>
+      </label>
+      <div class="grid">
+        <label class="field">Date
+          <input type="date" name="date" min="1900-01-01" max="2199-12-31" aria-describedby="err-date">
+          <span class="error" id="err-date"></span>
+        </label>
+        <label class="field">Start time
+          <input type="time" name="start" aria-describedby="err-start">
+          <span class="error" id="err-start"></span>
+        </label>
+        <label class="field">Hours
+          <input type="number" name="hours" min="0" max="24" step="1" inputmode="numeric" aria-describedby="err-duration">
+        </label>
+        <label class="field">Minutes
+          <input type="number" name="minutes" min="0" max="59" step="1" inputmode="numeric" aria-describedby="err-duration">
+        </label>
+      </div>
+      <span class="error" id="err-duration"></span>
+      <p class="hint" id="end-hint"></p>
+      <label class="field">Category
+        <select name="category" aria-describedby="err-category"></select>
+        <span class="error" id="err-category"></span>
+      </label>
+      <label class="field">Notes (optional)
+        <textarea name="notes" rows="3" maxlength="1000" aria-describedby="err-notes"></textarea>
+        <span class="error" id="err-notes"></span>
+      </label>
+      <div class="conflict" id="conflict" role="alert" hidden>
+        <strong>This overlaps another block</strong>
+        <ul id="conflict-list"></ul>
+        <div class="row">
+          <button type="button" class="btn" id="adjust">Adjust time</button>
+          <button type="button" class="btn warn" id="keep">Keep overlap</button>
+        </div>
+      </div>
+      <div class="row end">
+        <button type="button" class="btn" id="cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="save">Save block</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="row end">
+      <button type="button" class="btn" id="confirm-no">Cancel</button>
+      <button type="button" class="btn warn" id="confirm-yes">Confirm</button>
+    </div>
+  </dialog>
+
+  <dialog id="focus" class="focus" aria-labelledby="focus-title">
+    <p class="kicker" id="focus-state"></p>
+    <h2 id="focus-title"></h2>
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-track" cx="100" cy="100" r="90"></circle>
+        <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="90" pathLength="100"></circle>
+      </svg>
+      <div><b id="countdown" role="timer"></b><span id="focus-sub"></span></div>
+    </div>
+    <div class="row center">
+      <button type="button" class="btn primary" id="f-toggle">Pause</button>
+      <button type="button" class="btn" id="f-reset">Reset</button>
+      <button type="button" class="btn warn" id="f-end">End session</button>
+      <button type="button" class="btn" id="f-close">Minimise</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="btn small" id="toast-undo">Undo</button>
+  </div>
+
+  <div class="intro" id="intro" hidden>
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <circle class="i-ring" cx="200" cy="200" r="160" pathLength="100"></circle>
+      <g id="intro-marks"></g>
+      <g class="i-orbit"><circle class="i-point" cx="200" cy="40" r="5"></circle></g>
+    </svg>
+    <p class="i-word">TIME<span>FOLD</span></p>
+    <button type="button" class="btn" id="skip">Skip intro</button>
+  </div>
+</body>
+</html>
